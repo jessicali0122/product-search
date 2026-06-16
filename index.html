@@ -416,22 +416,7 @@ body{
 .results-toggle-btn:hover{ background:var(--inner); color:var(--text); }
 .results-grid.collapsed .result-link:nth-child(n+6){ display:none; }
 
-/* ── Onboarding hint pulse [#8] ── */
-.chip-hint-pulse{
-  display:inline-block;
-  width:6px; height:6px; border-radius:50%;
-  background:var(--amber);
-  animation:hint-pulse 2s ease-in-out infinite;
-  margin-left:4px;
-  vertical-align:middle;
-}
-@keyframes hint-pulse{
-  0%,100%{ opacity:.4; transform:scale(1); }
-  50%{ opacity:1; transform:scale(1.5); }
-}
-/* Once user interacts, hint fades */
-.section-block.interacted .chip-hint-pulse{ animation:none; opacity:0; }
-.section-block.interacted .section-hint{ color:var(--sub); }
+
 
 /* ── Long-press tooltip [#12] ── */
 .chip-tooltip{
@@ -677,9 +662,7 @@ body{
       <div class="section-block" id="platformBlock">
         <div class="section-head">
           <div>
-            <div class="section-title"><span class="section-title-dot"></span>平台 <span class="chip-hint-pulse" id="platformPulse"></span></div>
-            <!-- [#8] 提示：未選擇 = 查全部 -->
-            <div class="section-hint">未選擇時將自動查詢所有平台</div>
+            <div class="section-title"><span class="section-title-dot"></span>平台</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="select-all-btn" id="platformAllBtn" onclick="selectAll('platform')">全選</button>
@@ -692,9 +675,7 @@ body{
       <div class="section-block" id="brandBlock">
         <div class="section-head">
           <div>
-            <div class="section-title"><span class="section-title-dot"></span>品牌 <span class="chip-hint-pulse" id="brandPulse"></span></div>
-            <!-- [#8] 提示：未選擇 = 查全部 -->
-            <div class="section-hint">未選擇時將自動查詢所有品牌</div>
+            <div class="section-title"><span class="section-title-dot"></span>品牌</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="select-all-btn" id="brandAllBtn" onclick="selectAll('brand')">全選</button>
@@ -869,7 +850,6 @@ let   spMode = 'keyword';
 
 /* ══════════════════════════════════════
    [#11] chip 渲染：透過 CSS 自訂變數注入品牌色
-   [#8]  首次互動後移除 onboarding 脈動提示
    [#12] 長按 chip 顯示官網連結（品牌才有）
 ══════════════════════════════════════ */
 function renderGroup(items, sel, gridId, blockId){
@@ -885,8 +865,6 @@ function renderGroup(items, sel, gridId, blockId){
     // 點擊：切換選取
     btn.onclick = ()=>{
       sel.has(item.id) ? sel.delete(item.id) : sel.add(item.id);
-      // [#8] 使用者互動後停止 pulse
-      if(blockId) document.getElementById(blockId)?.classList.add('interacted');
       renderGroup(items, sel, gridId, blockId);
     };
 
@@ -925,10 +903,11 @@ function updateSelectAllBtns(){
 }
 
 function updateCount(){
-  const p = selP.size || platforms.length;
+  const pCount = selP.size || platforms.length;
+  const pLabel = selP.size === 0 || selP.size === platforms.length ? `全部 ${platforms.length} 個平台` : `<strong>${pCount}</strong> 個平台`;
   const b = selB.size;
   document.getElementById('selectedCount').innerHTML =
-    `查詢範圍：<strong>${p}</strong> 個平台` +
+    `查詢範圍：${pLabel}` +
     (b ? ` × <strong>${b}</strong> 個品牌` : ' × 全品牌');
   document.getElementById('statPlatform').textContent = platforms.length;
   document.getElementById('statBrand').textContent = brands.length;
@@ -1057,8 +1036,8 @@ function doSearch(){
   const hasCyberbiz      = activePlatforms.some(p => p.id === 'cyberbiz');
   const nonCyberbizPlats = activePlatforms.filter(p => p.id !== 'cyberbiz');
 
-  if(!q && !hasBrand && !hasPlatform){
-    showMsg('請輸入商品關鍵字，或選擇欲查詢的平台／品牌', false);
+  if(!q && !hasBrand){
+    showMsg('請輸入商品關鍵字，或選擇欲查詢的品牌', false);
     return;
   }
 
